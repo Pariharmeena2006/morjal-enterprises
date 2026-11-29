@@ -15,7 +15,18 @@ function csvEscape(value: string) {
 }
 
 function stripHtml(html: string) {
-  return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  return html
+    .replace(/<[^>]*>/g, ' ')
+    // strip Markdown syntax for clean plain-text feed descriptions
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_~`#>|-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function inr(value: number) {
+  return `${value.toFixed(2)} INR`
 }
 
 export async function GET(request: NextRequest) {
@@ -41,8 +52,8 @@ export async function GET(request: NextRequest) {
           stripHtml(p.description || p.shortDescription || p.name).slice(0, 5000),
           inStock ? 'in_stock' : 'out_of_stock',
           'new',
-          (p.mrp && p.mrp > p.sellingPrice ? p.mrp : p.sellingPrice).toFixed(2),
-          hasDiscount ? p.sellingPrice.toFixed(2) : '',
+          inr(p.mrp && p.mrp > p.sellingPrice ? p.mrp : p.sellingPrice),
+          hasDiscount ? inr(p.sellingPrice) : '',
           `${SITE_URL}/products/${p.slug}`,
           absoluteImage,
           p.brand || 'MORJAL Enterprises',
