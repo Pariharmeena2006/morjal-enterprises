@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import SiteChrome from "@/components/site-chrome";
 import AuthSessionProvider from "@/components/auth/session-provider";
+import MetaPixel from "@/components/meta-pixel";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -47,6 +48,7 @@ export default function RootLayout({
           }}
         />
         <AuthSessionProvider>
+          <MetaPixel />
           <SiteChrome>{children}</SiteChrome>
         </AuthSessionProvider>
       </body>

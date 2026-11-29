@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { Check, ShoppingCart as CartIcon } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
 import { addProductToCart } from '@/lib/cart'
+import { trackAddToCart } from '@/lib/meta-pixel'
 import { Button } from '@/components/ui/button'
 
 interface ProductCardProps {
@@ -36,6 +37,9 @@ export default function ProductCard({ product, compact = false }: ProductCardPro
 
   const addToCart = () => {
     const result = addProductToCart(product)
+    if (result === 'added') {
+      trackAddToCart({ id: product.id, name: product.name, price: product.sellingPrice })
+    }
     setFeedback(result === 'added' ? 'Added to cart' : result === 'limit' ? 'Stock limit reached' : 'Out of stock')
     window.setTimeout(() => setFeedback(''), 2200)
   }

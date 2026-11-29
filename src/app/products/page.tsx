@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, BadgeCheck, Headphones, RotateCcw, Search, ShieldCheck, SlidersHorizontal, Truck } from 'lucide-react'
+import { trackSearch } from '@/lib/meta-pixel'
 import ProductCard from '@/components/product-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -29,6 +30,11 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [retryKey, setRetryKey] = useState(0)
+
+  useEffect(() => {
+    const t = setTimeout(() => trackSearch(searchQuery), 800)
+    return () => clearTimeout(t)
+  }, [searchQuery])
 
   useEffect(() => {
     const requestedCategory = new URLSearchParams(window.location.search).get('category')

@@ -8,6 +8,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { addProductToCart } from '@/lib/cart'
+import { trackViewContent } from '@/lib/meta-pixel'
 import WhatsAppIcon from '@/components/whatsapp-icon'
 import { getStorefrontSettings, whatsappChatUrl } from '@/lib/storefront'
 
@@ -60,6 +61,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
       if (res.ok) {
         const data = await res.json()
         setProduct(data)
+        trackViewContent({ id: data.id, name: data.name, price: data.sellingPrice })
         // Fetch related products
         const relatedRes = await fetch(`/api/products?category=${data.category}`)
         if (relatedRes.ok) {

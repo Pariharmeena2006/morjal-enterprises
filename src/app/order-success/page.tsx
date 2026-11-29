@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { formatPrice } from '@/lib/utils'
 import WhatsAppIcon from '@/components/whatsapp-icon'
 import { getStorefrontSettings, whatsappChatUrl } from '@/lib/storefront'
+import { trackPurchase } from '@/lib/meta-pixel'
 import { Check, Copy, MapPin, Package, Truck, Home, Loader2, BadgeCheck, CalendarDays } from 'lucide-react'
 import Image from 'next/image'
 
@@ -67,6 +68,8 @@ function OrderSuccessContent() {
         const data = await r.json()
         if (!r.ok) throw new Error(data.error || 'Unable to load order')
         setOrder(data)
+        // Purchase only for verified/placed orders — page only renders after track API confirms the order exists
+        trackPurchase(data.orderNumber, data.items.map((i: { productName: string; quantity: number; unitPrice: number; totalPrice: number }) => ({ id: i.productName, name: i.productName, price: i.unitPrice, quantity: i.quantity })), data.total, data.paymentMethod)
       })
       .catch((e) => setError(e.message))
   }, [orderNumber, token, txn])

@@ -12,6 +12,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { readCart, writeCart, type CartItem } from '@/lib/cart'
 import { getStorefrontSettings } from '@/lib/storefront'
+import { trackInitiateCheckout, trackAddPaymentInfo } from '@/lib/meta-pixel'
 
 const inputCls = 'mt-1.5 rounded-xl border-gray-200 bg-[#F5F7FA] py-3 transition-colors focus:border-[#093875] focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/40'
 
@@ -34,6 +35,10 @@ export default function CheckoutPage() {
   useEffect(() => {
     setCartItems(readCart())
     setCartLoaded(true)
+    trackInitiateCheckout(
+      readCart().map((i) => ({ id: i.productId, name: i.name, price: i.price, quantity: i.quantity })),
+      readCart().reduce((s, i) => s + i.price * i.quantity, 0) + 99,
+    )
     getStorefrontSettings().then((settings) => {
       setFreeShippingThreshold(Number(settings.freeShippingThreshold) || 1000)
       setOnlinePaymentsEnabled(Boolean((settings as { onlinePaymentsEnabled?: boolean }).onlinePaymentsEnabled))
@@ -90,6 +95,7 @@ export default function CheckoutPage() {
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Unable to place your order')
+      trackAddPaymentInfo(paymentMethod, total)
       localStorage.removeItem('cart')
       window.dispatchEvent(new Event('cart-updated'))
       if (paymentMethod === 'phonepe') {
