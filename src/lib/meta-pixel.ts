@@ -8,7 +8,9 @@ declare global {
   }
 }
 
-export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || ''
+// NEXT_PUBLIC_* is inlined at build time — env var takes precedence, official ID is the fallback
+// so the pixel still works if the env var is missing from the Vercel build environment.
+export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || '2174837113134082'
 export const pixelEnabled = Boolean(META_PIXEL_ID)
 
 export function fbq(...args: unknown[]) {
