@@ -8,7 +8,7 @@ export async function GET() {
     const settings = await prisma.websiteSettings.findFirst({
       select: {
         businessName: true, contactPhone: true, contactEmail: true, contactAddress: true,
-        whatsappNumber: true, freeShippingThreshold: true, codEnabled: true, announcementMessage: true,
+        whatsappNumber: true, freeShippingThreshold: true, codEnabled: true, codCharge: true, announcementMessage: true,
         socialFacebook: true, socialInstagram: true, socialTwitter: true, socialLinkedIn: true,
         homeHeroFirstLine: true, homeHeroSecondLine: true, homeHeroDescription: true,
         homeFeaturedTitle: true, homeFeaturedDescription: true, homeFeaturedVisible: true, homeVideosVisible: true,

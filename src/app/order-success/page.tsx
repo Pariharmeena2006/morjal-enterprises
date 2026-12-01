@@ -23,6 +23,7 @@ interface OrderDetails {
   landmark?: string | null
   subtotal: number
   shippingCharge: number
+  codCharge?: number
   total: number
   paymentMethod: string
   paymentStatus: string
@@ -89,6 +90,7 @@ function OrderSuccessContent() {
     ...order.items.map((i) => `• ${i.productName} — Qty ${i.quantity} — ${formatPrice(i.totalPrice)}`),
     '', `Subtotal: ${formatPrice(order.subtotal)}`,
     `Shipping Charges: ${order.shippingCharge === 0 ? 'FREE' : formatPrice(order.shippingCharge)}`,
+    ...(order.codCharge ? [`COD Charges: ${formatPrice(order.codCharge)}`] : []),
     `Total Amount: ${formatPrice(order.total)}`,
     `Payment Method: ${order.paymentMethod === 'phonepe' ? 'PhonePe Online Payment' : 'COD'}`,
     `Payment Status: ${paid ? 'PAID (verified)' : 'UNPAID / COD pending'}`,
@@ -157,6 +159,7 @@ function OrderSuccessContent() {
                 <div className="mt-4 space-y-1.5 border-t border-gray-100 pt-4 text-sm">
                   <div className="flex justify-between"><span className="text-gray-500">Subtotal</span><span className="font-semibold text-[#093875]">{formatPrice(order.subtotal)}</span></div>
                   <div className="flex justify-between"><span className="text-gray-500">Shipping</span><span className="font-semibold text-[#093875]">{order.shippingCharge === 0 ? 'FREE' : formatPrice(order.shippingCharge)}</span></div>
+                  {(order.codCharge ?? 0) > 0 && <div className="flex justify-between"><span className="text-gray-500">COD Charges</span><span className="font-semibold text-[#093875]">{formatPrice(order.codCharge!)}</span></div>}
                   <div className="flex justify-between border-t border-gray-100 pt-2 text-base"><span className="font-bold text-[#093875]">Total</span><span className="font-extrabold text-[#093875]">{formatPrice(order.total)}</span></div>
                 </div>
               </div>

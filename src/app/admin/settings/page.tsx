@@ -17,6 +17,7 @@ type SettingsForm = {
   whatsappNumber: string
   freeShippingThreshold: string
   codEnabled: boolean
+  codCharge: string
   announcementMessage: string
   ownerName: string
   socialFacebook: string
@@ -50,7 +51,7 @@ type SettingsForm = {
 
 const emptyForm: SettingsForm = {
   businessName: 'MORJAL Enterprises', contactPhone: '', contactEmail: '', contactAddress: 'Kaprain, Bundi, Rajasthan – 323301, India',
-  whatsappNumber: '', freeShippingThreshold: '1000', codEnabled: true, announcementMessage: '',
+  whatsappNumber: '', freeShippingThreshold: '1000', codEnabled: true, codCharge: '49', announcementMessage: '',
   ownerName: '', ownerTitle: '', ownerBio: '', ownerStory: '', ownerImageUrl: '', ownerAchievements: '',
   socialFacebook: '', socialInstagram: '', socialTwitter: '', socialLinkedIn: '',
   shiprocketEnabled: false, shiprocketEmail: '', shiprocketApiKey: '', shiprocketChannelId: '', shiprocketApiKeyConfigured: false,
@@ -75,7 +76,7 @@ export default function AdminSettingsPage() {
           contactPhone: data.contactPhone || '', contactEmail: data.contactEmail || '',
           contactAddress: data.contactAddress || '', whatsappNumber: data.whatsappNumber || '',
           freeShippingThreshold: String(data.freeShippingThreshold ?? 1000),
-          codEnabled: data.codEnabled ?? true, announcementMessage: data.announcementMessage || '',
+          codEnabled: data.codEnabled ?? true, codCharge: String(data.codCharge ?? 49), announcementMessage: data.announcementMessage || '',
           ownerName: data.ownerName || '', ownerTitle: data.ownerTitle || '',
           ownerBio: data.ownerBio || '', ownerStory: data.ownerStory || '',
           ownerImageUrl: data.ownerImageUrl || '', ownerAchievements: data.ownerAchievements || '',
@@ -162,6 +163,7 @@ export default function AdminSettingsPage() {
                 <div><Label htmlFor="whatsappNumber">WhatsApp number</Label><Input id="whatsappNumber" value={form.whatsappNumber} onChange={(e) => update('whatsappNumber', e.target.value)} /></div>
                 <div className="md:col-span-2"><Label htmlFor="contactAddress">Business address</Label><Textarea id="contactAddress" value={form.contactAddress} onChange={(e) => update('contactAddress', e.target.value)} rows={2} /></div>
                 <div><Label htmlFor="freeShippingThreshold">Free shipping threshold (₹)</Label><Input id="freeShippingThreshold" type="number" min="0" step="1" value={form.freeShippingThreshold} onChange={(e) => update('freeShippingThreshold', e.target.value)} required /></div>
+                <div><Label htmlFor="codCharge">COD charge (₹)</Label><Input id="codCharge" type="number" min="0" step="1" value={form.codCharge} onChange={(e) => update('codCharge', e.target.value)} /></div>
                 <div className="flex items-center gap-3 pt-6"><input id="codEnabled" type="checkbox" checked={form.codEnabled} onChange={(e) => update('codEnabled', e.target.checked)} className="h-4 w-4 accent-[#073B82]" /><Label htmlFor="codEnabled">Enable Cash on Delivery</Label></div>
                 <div className="md:col-span-2"><Label htmlFor="announcementMessage">Announcement bar message</Label><Input id="announcementMessage" value={form.announcementMessage} onChange={(e) => update('announcementMessage', e.target.value)} placeholder="Optional message shown above the site header" /></div>
               </CardContent>

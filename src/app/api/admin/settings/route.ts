@@ -62,6 +62,7 @@ export async function PUT(request: NextRequest) {
       data.freeShippingThreshold = threshold
     }
     if (body.codEnabled !== undefined) data.codEnabled = Boolean(body.codEnabled)
+    if (body.codCharge !== undefined) { const c = Number(body.codCharge); if (Number.isFinite(c) && c >= 0) data.codCharge = c }
 
     const existing = await prisma.websiteSettings.findFirst()
     const settings = existing

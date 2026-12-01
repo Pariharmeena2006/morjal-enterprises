@@ -29,6 +29,7 @@ export default function CheckoutPage() {
   const [idempotencyKey, setIdempotencyKey] = useState('')
   const [freeShippingThreshold, setFreeShippingThreshold] = useState(1000)
   const [onlinePaymentsEnabled, setOnlinePaymentsEnabled] = useState(false)
+  const [codCharge, setCodCharge] = useState(49)
   const [summaryOpen, setSummaryOpen] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
 
@@ -42,12 +43,14 @@ export default function CheckoutPage() {
     getStorefrontSettings().then((settings) => {
       setFreeShippingThreshold(Number(settings.freeShippingThreshold) || 1000)
       setOnlinePaymentsEnabled(Boolean((settings as { onlinePaymentsEnabled?: boolean }).onlinePaymentsEnabled))
+      setCodCharge(Number((settings as { codCharge?: number }).codCharge) || 0)
     })
   }, [])
 
   const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
   const shippingCharge = subtotal > 0 ? (subtotal >= freeShippingThreshold ? 0 : 99) : 0
-  const total = subtotal + shippingCharge
+  const codChargeApplied = paymentMethod === 'cod' ? codCharge : 0
+  const total = subtotal + shippingCharge + codChargeApplied
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
@@ -147,6 +150,7 @@ export default function CheckoutPage() {
     <div className="space-y-2.5 border-t border-gray-100 pt-4 text-sm">
       <div className="flex justify-between"><span className="text-gray-500">Subtotal</span><span className="font-semibold text-[#093875]">{formatPrice(subtotal)}</span></div>
       <div className="flex justify-between"><span className="text-gray-500">Shipping</span><span className="font-semibold text-[#093875]">{shippingCharge === 0 ? <span className="text-green-600">FREE</span> : formatPrice(shippingCharge)}</span></div>
+      {codChargeApplied > 0 && <div className="flex justify-between"><span className="text-gray-500">COD Charges</span><span className="font-semibold text-[#093875]">{formatPrice(codChargeApplied)}</span></div>}
       {subtotal >= freeShippingThreshold && subtotal > 0 && <p className="text-xs font-semibold text-green-600">✓ Free shipping applied</p>}
       <div className="flex items-baseline justify-between border-t border-gray-100 pt-3">
         <span className="text-base font-bold text-[#093875]">Total Payable</span>
@@ -285,7 +289,7 @@ export default function CheckoutPage() {
                   <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${paymentMethod === 'cod' ? 'bg-[#093875] text-[#D4AF37]' : 'bg-[#F5F7FA] text-gray-400'}`}><Banknote className="h-5 w-5" /></span>
                   <span className="min-w-0">
                     <span className="block text-sm font-bold text-[#093875]">Cash on Delivery</span>
-                    <span className="block text-xs text-gray-500">Pay when your order arrives</span>
+                    <span className="block text-xs text-gray-500">Pay when your order arrives</span><span className="mt-0.5 block text-[11px] font-medium text-amber-600">+{formatPrice(codCharge)} COD charge</span>
                   </span>
                   {paymentMethod === 'cod' && <Check className="absolute right-3 top-3 h-4 w-4 text-[#093875]" />}
                 </label>
@@ -294,7 +298,7 @@ export default function CheckoutPage() {
                   <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${paymentMethod === 'phonepe' ? 'bg-[#093875] text-[#D4AF37]' : 'bg-[#F5F7FA] text-gray-400'}`}><CreditCard className="h-5 w-5" /></span>
                   <span className="min-w-0">
                     <span className="block text-sm font-bold text-[#093875]">PhonePe Online {!onlinePaymentsEnabled && <span className="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">Unavailable</span>}</span>
-                    <span className="block text-xs text-gray-500">{onlinePaymentsEnabled ? 'UPI, cards & netbanking' : 'Not configured — use COD'}</span>
+                    <span className="block text-xs text-gray-500">{onlinePaymentsEnabled ? 'UPI, cards & netbanking' : 'Not configured — use COD'}</span>{onlinePaymentsEnabled && codCharge > 0 && <span className="mt-0.5 block text-[11px] font-medium text-green-600">Save {formatPrice(codCharge)} with Online Payment</span>}
                   </span>
                   {paymentMethod === 'phonepe' && <Check className="absolute right-3 top-3 h-4 w-4 text-[#093875]" />}
                 </label>

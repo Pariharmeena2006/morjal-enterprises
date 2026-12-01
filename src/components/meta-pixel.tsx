@@ -16,7 +16,6 @@ export default function MetaPixel() {
     if (!pixelEnabled || isAdmin) return
     if (lastPath.current === pathname) return
     lastPath.current = pathname ?? null
-    // Small delay so fbq queue exists after script load
     const t = setTimeout(trackPageView, 300)
     return () => clearTimeout(t)
   }, [pathname, isAdmin])

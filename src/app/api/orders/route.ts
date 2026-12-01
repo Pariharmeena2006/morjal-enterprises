@@ -108,14 +108,15 @@ export async function POST(request: NextRequest) {
       const subtotal = items.reduce((sum, { requested, product }) => sum + product.sellingPrice * requested.quantity, 0)
       const freeShippingThreshold = settings?.freeShippingThreshold ?? 1000
       const shippingCharge = subtotal >= freeShippingThreshold ? 0 : 99
+      const codCharge = body.paymentMethod === 'cod' ? (settings?.codCharge ?? 49) : 0
       const order = await tx.order.create({
         data: {
           orderNumber,
           customerName: body.fullName.trim(), customerEmail: body.email?.trim() || null,
           customerPhone: body.phone.trim(), address: body.address.trim(), city: body.city.trim(),
           state: body.state.trim(), pinCode: body.pinCode.trim(), landmark: body.landmark?.trim() || null,
-          orderNotes: body.orderNotes?.trim() || null, subtotal, shippingCharge, discount: 0,
-          total: subtotal + shippingCharge, paymentMethod: body.paymentMethod, paymentStatus: 'pending', orderStatus: 'pending',
+          orderNotes: body.orderNotes?.trim() || null, subtotal, shippingCharge, codCharge, discount: 0,
+          total: subtotal + shippingCharge + codCharge, paymentMethod: body.paymentMethod, paymentStatus: 'pending', orderStatus: 'pending',
           idempotencyKey,
           trackingTokenHash: createHash('sha256').update(trackingToken).digest('hex'),
           customerId,

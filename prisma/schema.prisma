@@ -189,6 +189,7 @@ model Order {
   razorpayOrderId   String?
   razorpayPaymentId String?
   razorpaySignature String?
+  codCharge         Float    @default(0)
   phonepeMerchantOrderId String?
   phonepeTransactionId   String?
   shipmentId        String?
@@ -250,6 +251,7 @@ model WebsiteSettings {
   currency                String   @default("INR")
   freeShippingThreshold   Float?
   codEnabled              Boolean  @default(true)
+  codCharge               Float    @default(49)
   shippingPolicy          String?
   returnPolicy            String?
   cancellationPolicy      String?
