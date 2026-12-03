@@ -1,6 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Truck, Package, Clock } from 'lucide-react'
 import SupportContact from '@/components/support-contact'
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata = pageMetadata({
+  title: 'Shipping Policy',
+  description: 'MORJAL Enterprises shipping policy — delivery timelines, charges and pan-India coverage.',
+  path: '/shipping-policy',
+})
 
 export default function ShippingPolicyPage() {
   return (

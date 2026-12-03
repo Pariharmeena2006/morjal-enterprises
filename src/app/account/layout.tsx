@@ -1,6 +1,9 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getCustomerSession } from '@/lib/customer-auth'
+
+export const metadata: Metadata = { robots: { index: false, follow: false } }
 
 const links = [
   { href: '/account', label: 'Overview' },

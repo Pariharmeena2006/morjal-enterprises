@@ -4,21 +4,80 @@ import "./globals.css";
 import SiteChrome from "@/components/site-chrome";
 import AuthSessionProvider from "@/components/auth/session-provider";
 import MetaPixel from "@/components/meta-pixel";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+  getSiteUrl,
+  localBusinessJsonLd,
+  organizationJsonLd,
+  websiteJsonLd,
+} from "@/lib/seo";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXTAUTH_URL || 'https://morjalenterprises.in'),
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: 'MORJAL Enterprises - Electrical Safety Products',
-    template: '%s | MORJAL Enterprises',
+    default: `${SITE_NAME} - ${SITE_TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: 'Premium electrical safety equipment and PPE for industrial and workplace safety. Shop online with WhatsApp ordering and pan-India delivery.',
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'electrical safety equipment',
+    'PPE',
+    'safety products',
+    'industrial safety',
+    'electrical testing equipment',
+    'workplace safety',
+    'MORJAL Enterprises',
+    'Bundi Rajasthan',
+  ],
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: 'Shopping',
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
-    siteName: 'MORJAL Enterprises',
+    siteName: SITE_NAME,
     type: 'website',
     locale: 'en_IN',
+    url: '/',
+    title: `${SITE_NAME} - ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: '/banner-1.jpeg',
+        width: 1280,
+        height: 720,
+        alt: `${SITE_NAME} — electrical safety equipment`,
+      },
+    ],
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${SITE_NAME} - ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    images: ['/banner-1.jpeg'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [organizationJsonLd(), websiteJsonLd(), localBusinessJsonLd()],
 };
 
 export default function RootLayout({
@@ -31,21 +90,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'LocalBusiness',
-              name: 'MORJAL Enterprises',
-              address: {
-                '@type': 'PostalAddress',
-                streetAddress: 'Kaprain',
-                addressLocality: 'Bundi',
-                addressRegion: 'Rajasthan',
-                postalCode: '323301',
-                addressCountry: 'IN',
-              },
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <AuthSessionProvider>
           <MetaPixel />

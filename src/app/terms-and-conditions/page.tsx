@@ -1,6 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FileText } from 'lucide-react'
 import SupportContact from '@/components/support-contact'
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata = pageMetadata({
+  title: 'Terms & Conditions',
+  description: 'Terms and conditions for using the MORJAL Enterprises website and placing orders.',
+  path: '/terms-and-conditions',
+})
 
 export default function TermsPage() {
   return (

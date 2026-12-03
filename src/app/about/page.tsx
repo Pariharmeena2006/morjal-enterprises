@@ -1,6 +1,13 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, BadgeCheck, Headset, ShieldCheck, Truck, Zap } from 'lucide-react'
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata = pageMetadata({
+  title: 'About MORJAL Enterprises',
+  description: 'Learn about MORJAL Enterprises — a Kaprain, Bundi, Rajasthan company supplying premium electrical safety equipment and workplace protection essentials across India.',
+  path: '/about',
+})
 
 export default function AboutPage() {
   const values = [

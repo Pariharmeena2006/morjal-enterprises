@@ -1,6 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DollarSign } from 'lucide-react'
 import SupportContact from '@/components/support-contact'
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata = pageMetadata({
+  title: 'Refund Policy',
+  description: 'MORJAL Enterprises refund policy — eligibility, process and timelines for refunds.',
+  path: '/refund-policy',
+})
 
 export default function RefundPolicyPage() {
   return (

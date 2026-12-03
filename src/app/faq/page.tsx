@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { HelpCircle, MessageCircle } from 'lucide-react'
 import { prisma } from '@/lib/prisma'
 import { normalizeWhatsAppNumber, buildWhatsAppUrl } from '@/lib/whatsapp'
+import { pageMetadata } from '@/lib/seo'
 
 const faqs = [
   {
@@ -39,6 +40,12 @@ const faqs = [
 ]
 
 export const dynamic = 'force-dynamic'
+
+export const metadata = pageMetadata({
+  title: 'Frequently Asked Questions',
+  description: 'Answers to common questions about MORJAL Enterprises products, ordering, shipping, payments and returns.',
+  path: '/faq',
+})
 
 export default async function FAQPage() {
   const settings = await prisma.websiteSettings.findFirst({ select: { whatsappNumber: true, contactPhone: true } })

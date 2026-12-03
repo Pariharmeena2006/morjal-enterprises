@@ -1,9 +1,17 @@
-'use client'
-
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
-import { ArrowRight, CalendarDays, Newspaper, RefreshCw, UserRound } from 'lucide-react'
+import { ArrowRight, CalendarDays, Newspaper, UserRound } from 'lucide-react'
+import { prisma } from '@/lib/prisma'
+import { pageMetadata } from '@/lib/seo'
+
+export const revalidate = 300
+
+export const metadata = pageMetadata({
+  title: 'News & Updates',
+  description:
+    'The latest news, stories and updates from MORJAL Enterprises — company updates, product news and workplace safety insights.',
+  path: '/news',
+})
 
 type NewsArticle = {
   id: string
@@ -12,15 +20,15 @@ type NewsArticle = {
   excerpt: string | null
   imageUrl: string | null
   authorName: string | null
-  createdAt: string
+  createdAt: Date
 }
 
-function formatDate(date: string) {
+function formatDate(date: Date) {
   return new Intl.DateTimeFormat('en-IN', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-  }).format(new Date(date))
+  }).format(date)
 }
 
 function ArticleImage({ article, featured = false }: { article: NewsArticle; featured?: boolean }) {
@@ -61,30 +69,25 @@ function ArticleMeta({ article, featured = false }: { article: NewsArticle; feat
   )
 }
 
-export default function NewsPage() {
-  const [articles, setArticles] = useState<NewsArticle[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  const loadArticles = async () => {
-    setLoading(true)
-    setError('')
-    try {
-      const response = await fetch('/api/news')
-      if (!response.ok) throw new Error('News could not be loaded right now.')
-      const data: unknown = await response.json()
-      if (!Array.isArray(data)) throw new Error('News could not be loaded right now.')
-      setArticles(data)
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'News could not be loaded right now.')
-    } finally {
-      setLoading(false)
-    }
+export default async function NewsPage() {
+  let articles: NewsArticle[] = []
+  try {
+    articles = await prisma.news.findMany({
+      where: { published: true },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        excerpt: true,
+        imageUrl: true,
+        authorName: true,
+        createdAt: true,
+      },
+    })
+  } catch {
+    articles = []
   }
-
-  useEffect(() => {
-    void loadArticles()
-  }, [])
 
   const featuredArticle = articles[0]
   const otherArticles = articles.slice(1)
@@ -113,23 +116,12 @@ export default function NewsPage() {
             <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#A87913]">From our newsroom</p>
             <h2 className="mt-2 text-2xl font-bold text-navy sm:text-3xl">Latest updates</h2>
           </div>
-          {!loading && !error && articles.length > 0 && (
+          {articles.length > 0 && (
             <p className="text-sm text-gray-500">{articles.length} {articles.length === 1 ? 'article' : 'articles'}</p>
           )}
         </div>
 
-        {loading ? (
-          <div className="grid gap-6 lg:grid-cols-2">
-            {[0, 1].map((item) => <div key={item} className="h-80 animate-pulse rounded-3xl bg-white shadow-sm" />)}
-          </div>
-        ) : error ? (
-          <div role="alert" className="rounded-3xl border border-red-100 bg-white px-6 py-12 text-center shadow-sm">
-            <p className="font-semibold text-navy">{error}</p>
-            <button onClick={() => void loadArticles()} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#062E67]">
-              <RefreshCw className="h-4 w-4" /> Try again
-            </button>
-          </div>
-        ) : articles.length === 0 ? (
+        {articles.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-blue-200 bg-white px-6 py-16 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F5F8FD] text-navy"><Newspaper className="h-8 w-8" /></div>
             <h3 className="mt-5 text-xl font-bold text-navy">No updates just yet</h3>

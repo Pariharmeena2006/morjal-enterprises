@@ -8,7 +8,7 @@ import Footer from '@/components/footer'
 
 export default function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  const isAdminRoute = pathname.startsWith('/admin')
+  const isAdminRoute = pathname?.startsWith('/admin')
 
   if (isAdminRoute) {
     return <main>{children}</main>

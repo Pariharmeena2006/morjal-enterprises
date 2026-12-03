@@ -1,6 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { XCircle } from 'lucide-react'
 import SupportContact from '@/components/support-contact'
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata = pageMetadata({
+  title: 'Cancellation Policy',
+  description: 'MORJAL Enterprises order cancellation policy — how to cancel an order and what to expect.',
+  path: '/cancellation-policy',
+})
 
 export default function CancellationPolicyPage() {
   return (

@@ -2,12 +2,38 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, CalendarDays, Newspaper, UserRound } from 'lucide-react'
 import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
+import { absoluteUrl, pageMetadata, SITE_NAME } from '@/lib/seo'
+
+export const revalidate = 300
+
+async function getArticle(slug: string) {
+  try {
+    return await prisma.news.findFirst({
+      where: { slug, published: true },
+    })
+  } catch {
+    return null
+  }
+}
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const article = await getArticle(params.slug)
+  if (!article) {
+    return pageMetadata({ title: 'Article not found', description: 'This news article is not available.', path: `/news/${params.slug}`, noindex: true })
+  }
+  return pageMetadata({
+    title: article.title,
+    description: article.excerpt || `${article.title} — ${SITE_NAME} news.`,
+    path: `/news/${article.slug}`,
+    ...(article.imageUrl ? { image: article.imageUrl } : {}),
+    type: 'article',
+  })
+}
 
 export default async function NewsArticlePage({ params }: { params: { slug: string } }) {
-  const article = await prisma.news.findFirst({
-    where: { slug: params.slug, published: true },
-  })
+  const article = await getArticle(params.slug)
 
   if (!article) notFound()
 
@@ -17,8 +43,27 @@ export default async function NewsArticlePage({ params }: { params: { slug: stri
     year: 'numeric',
   }).format(article.createdAt)
 
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.excerpt || undefined,
+    image: article.imageUrl ? [article.imageUrl] : undefined,
+    datePublished: article.createdAt.toISOString(),
+    dateModified: article.updatedAt.toISOString(),
+    author: article.authorName
+      ? { '@type': 'Person', name: article.authorName }
+      : { '@id': `${absoluteUrl('/#organization')}` },
+    publisher: { '@id': `${absoluteUrl('/#organization')}` },
+    mainEntityOfPage: absoluteUrl(`/news/${article.slug}`),
+  }
+
   return (
     <main className="min-h-screen bg-[#F5F8FD]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       <div className="container mx-auto max-w-5xl px-4 py-8 sm:py-12">
         <Link href="/news" className="mb-7 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-navy transition hover:text-[#A87913]">
           <ArrowLeft className="h-4 w-4" /> Back to news

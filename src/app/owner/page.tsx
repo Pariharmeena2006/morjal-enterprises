@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { MessageCircle, ShoppingBag } from 'lucide-react'
 import Image from 'next/image'
+import { pageMetadata } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,6 +17,12 @@ async function getWebsiteSettings() {
   }
   return JSON.parse(JSON.stringify(settings))
 }
+
+export const metadata = pageMetadata({
+  title: 'Meet the Owner — Devraj Mina',
+  description: "Meet Devraj Mina, owner of MORJAL Enterprises, and learn about the company behind India's electrical safety product supplier.",
+  path: '/owner',
+})
 
 export default async function OwnerPage() {
   const settings = await getWebsiteSettings()

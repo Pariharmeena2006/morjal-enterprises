@@ -1,6 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Shield } from 'lucide-react'
 import SupportContact from '@/components/support-contact'
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata = pageMetadata({
+  title: 'Privacy Policy',
+  description: 'How MORJAL Enterprises collects, uses and protects your personal information.',
+  path: '/privacy-policy',
+})
 
 export default function PrivacyPolicyPage() {
   return (

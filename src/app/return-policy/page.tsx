@@ -1,6 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { RotateCcw, AlertCircle } from 'lucide-react'
 import SupportContact from '@/components/support-contact'
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata = pageMetadata({
+  title: 'Return Policy',
+  description: 'MORJAL Enterprises return policy — how to return or exchange products.',
+  path: '/return-policy',
+})
 
 export default function ReturnPolicyPage() {
   return (

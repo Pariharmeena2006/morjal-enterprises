@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   websiteSettings: { findFirst: vi.fn() },
   authRateLimit: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
   getWhatsAppNumber: vi.fn(),
+  getBusinessWhatsAppNumber: vi.fn(),
 }))
 
 vi.mock('@/lib/prisma', () => ({
@@ -20,7 +21,7 @@ vi.mock('@/lib/prisma', () => ({
 
 vi.mock('@/lib/whatsapp', async (importOriginal) => {
   const original = await importOriginal<typeof import('@/lib/whatsapp')>()
-  return { ...original, getWhatsAppNumber: mocks.getWhatsAppNumber }
+  return { ...original, getWhatsAppNumber: mocks.getWhatsAppNumber, getBusinessWhatsAppNumber: mocks.getBusinessWhatsAppNumber }
 })
 
 import { POST as createEnquiry } from './route'
@@ -72,6 +73,7 @@ beforeEach(() => {
   mocks.product.findMany.mockResolvedValue([product()])
   mocks.websiteSettings.findFirst.mockResolvedValue({ freeShippingThreshold: 1000, codEnabled: true })
   mocks.getWhatsAppNumber.mockResolvedValue('919876543210')
+  mocks.getBusinessWhatsAppNumber.mockResolvedValue('919876543210')
   mocks.order.findUnique.mockResolvedValue(null)
   mocks.order.create.mockImplementation(async ({ data }: { data: { orderNumber: string; total: number } }) => ({
     id: 'order-1',
@@ -154,7 +156,7 @@ describe('POST /api/orders/enquiry', () => {
   })
 
   it('still saves the enquiry when WhatsApp is not configured', async () => {
-    mocks.getWhatsAppNumber.mockResolvedValue('')
+    mocks.getBusinessWhatsAppNumber.mockResolvedValue('')
     const res = await createEnquiry(jsonRequest(VALID_BODY))
     expect(res.status).toBe(201)
     const data = await res.json()
